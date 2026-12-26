@@ -68,6 +68,44 @@ h2 { margin:0; font-size:clamp(2rem,4vw,3.3rem); letter-spacing:-.045em; font-we
  .map-section { padding:54px 16px; }
  #map { height:62vh; min-height:390px; }
 }
+
+/* UN—SEEN directions interface prototype */
+.unseen-directions-backdrop{position:fixed;inset:0;background:rgba(35,30,42,.28);z-index:3000;display:none;align-items:flex-start;justify-content:center;padding:7vh 18px 18px}
+.unseen-directions-backdrop.open{display:flex}
+.unseen-directions{width:min(560px,100%);background:#fff;border:1px solid #e8e4eb;box-shadow:0 18px 55px rgba(30,20,40,.22);border-radius:12px;padding:20px;color:#292631;max-height:86vh;overflow:auto}
+.unseen-directions-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.unseen-directions-head h3{margin:0;font-size:20px;color:#51406f}
+.unseen-directions-close{border:0;background:transparent;font-size:25px;cursor:pointer;color:#777}
+.unseen-mode-row{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin-bottom:17px}
+.unseen-mode{border:1px solid #e0dce5;background:#fff;border-radius:9px;padding:10px 4px;color:#51406f;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;font:inherit;font-size:11px}
+.unseen-mode .mode-symbol{font-size:21px;line-height:1}
+.unseen-mode.active{background:#e8f5f7;border-color:#a8dce2;box-shadow:inset 0 0 0 1px #a8dce2}
+.unseen-field{position:relative;margin:10px 0}
+.unseen-field label{display:block;font-size:10px;letter-spacing:.12em;font-weight:800;color:#655b70;margin:0 0 6px}
+.unseen-field select,.unseen-field input{width:100%;height:48px;border:1.5px solid #d8d3df;border-radius:8px;padding:0 12px;background:#fff;color:#292631;font:inherit;font-size:14px;box-sizing:border-box}
+.unseen-swap{display:flex;justify-content:flex-end;margin:-3px 4px}
+.unseen-swap button{border:0;background:transparent;color:#51406f;font-size:19px;cursor:pointer}
+.unseen-route-submit{width:100%;border:0;border-radius:7px;background:#f0d45d;color:#292631;padding:14px;font-weight:800;letter-spacing:.06em;cursor:pointer;margin-top:8px}
+.unseen-route-note{margin:12px 0 0;font-size:12px;line-height:1.5;color:#77717e}
+.unseen-route-result{margin-top:12px;padding:12px;background:#f7f6f2;border-radius:8px;font-size:13px;line-height:1.5;display:none}
+.unseen-route-result.show{display:block}
+@media(max-width:520px){.unseen-directions{padding:15px}.unseen-mode{font-size:10px}.unseen-mode .mode-symbol{font-size:19px}}
+
+
+.unseen-alternatives{display:grid;gap:8px;margin-top:12px}
+.unseen-alt-card{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;text-align:left;background:#fff;border:1px solid #e5e1e9;border-radius:8px;padding:12px;cursor:pointer;color:#292631}
+.unseen-alt-card:hover,.unseen-alt-card.selected{border-color:#51406f;background:#f5f2f8}
+.unseen-alt-card.selected{box-shadow:inset 3px 0 0 #51406f}
+.unseen-alt-main{min-width:0}
+.unseen-alt-title{font-weight:800;font-size:13px;color:#51406f}
+.unseen-alt-sub{font-size:11px;color:#77717e;margin-top:4px}
+.unseen-alt-time{font-size:15px;font-weight:800;white-space:nowrap;color:#292631}
+.unseen-alt-distance{font-size:11px;color:#77717e;text-align:right;margin-top:3px}
+.unseen-alt-tag{display:inline-block;font-size:9px;font-weight:800;letter-spacing:.06em;color:#51406f;background:#eeeaf4;border-radius:20px;padding:3px 7px;margin-top:5px}
+.unseen-route-source{display:block;color:#77717e;font-size:10px;line-height:1.45;margin-top:10px}
+.unseen-route-details{font-size:12px;color:#554b60;line-height:1.5;margin-top:12px}
+.unseen-route-details summary{cursor:pointer;font-weight:800;color:#51406f}
+
 </style>
 </head>
 <body>
@@ -117,18 +155,55 @@ h2 { margin:0; font-size:clamp(2rem,4vw,3.3rem); letter-spacing:-.045em; font-we
  <p class="text">Personalizza il tuo percorso</p>
 </section>
 </main>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+
+<div class="unseen-directions-backdrop" id="unseen-directions-backdrop" aria-hidden="true">
+ <section class="unseen-directions" role="dialog" aria-modal="true" aria-labelledby="unseen-directions-title">
+  <div class="unseen-directions-head">
+   <h3 id="unseen-directions-title">Indicazioni</h3>
+   <button class="unseen-directions-close" id="unseen-directions-close" aria-label="Chiudi">×</button>
+  </div>
+  <div class="unseen-mode-row" role="group" aria-label="Mezzo di trasporto">
+   <button class="unseen-mode active" data-mode="pedestrian"><span class="mode-symbol">🚶</span><span>A piedi</span></button>
+   <button class="unseen-mode" data-mode="bicycle"><span class="mode-symbol">🚲</span><span>Bici</span></button>
+   <button class="unseen-mode" data-mode="auto"><span class="mode-symbol">🚗</span><span>Auto</span></button>
+   <button class="unseen-mode" data-mode="bus"><span class="mode-symbol">🚌</span><span>Bus</span></button>
+   <button class="unseen-mode" data-mode="combined"><span class="mode-symbol">⇄</span><span>Combinati</span></button>
+  </div>
+  <div class="unseen-field">
+   <label for="unseen-origin">PUNTO DI PARTENZA</label>
+   <select id="unseen-origin"></select>
+  </div>
+  <div class="unseen-swap"><button id="unseen-swap" title="Inverti partenza e destinazione" aria-label="Inverti partenza e destinazione">↕</button></div>
+  <div class="unseen-field">
+   <label for="unseen-destination">DESTINAZIONE</label>
+   <select id="unseen-destination"></select>
+  </div>
+  <div class="unseen-date-time-row" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0;">
+   <div class="unseen-field" style="margin:0;">
+    <label for="unseen-travel-date">DATA DEL VIAGGIO</label>
+    <input id="unseen-travel-date" type="date" value="2026-12-26" min="2026-12-05" style="width:100%;box-sizing:border-box;padding:11px;border:1px solid #dedbe3;border-radius:10px;background:#fff;color:#51406f;font:inherit;">
+   </div>
+   <div class="unseen-field" style="margin:0;">
+    <label for="unseen-travel-time">ORA DI PARTENZA</label>
+    <input id="unseen-travel-time" type="time" value="09:00" style="width:100%;box-sizing:border-box;padding:11px;border:1px solid #dedbe3;border-radius:10px;background:#fff;color:#51406f;font:inherit;">
+   </div>
+  </div>
+  <button class="unseen-route-submit" id="unseen-route-submit">MOSTRA PERCORSO</button>
+  <div class="unseen-route-result" id="unseen-route-result"></div>
+  <p class="unseen-route-note">Scegli partenza, destinazione, data e ora. I percorsi a piedi, in bici e in auto sono calcolati sulla rete OpenStreetMap. Per i mezzi pubblici vengono mostrati soltanto gli orari ufficiali disponibili: la Linea 7 è mostrata solo nelle date coperte dagli orari ufficiali pubblicati ed è subordinata all’apertura del comprensorio Jafferau; lo Ski Shuttle Bardo–Oulx–Sauze è attivo dal 24 dicembre 2026 al 4 aprile 2027, dal giovedì alla domenica. Gli orari non equivalgono ancora a un itinerario porta-a-porta per tutti i punti della mappa.</p>
+ </section>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="">
+</script>
 <script>
 const map = L.map('map', { scrollWheelZoom: true }).setView([45.079, 6.704], 14);
-const baseMap = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+
+// CARTA ORIGINALE: OpenStreetMap standard, quella della schermata inviata.
+const baseMap = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
   maxZoom: 19,
-  attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
-  crossOrigin: true
+  attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
 }).addTo(map);
-// Unico layer cartografico: OpenStreetMap. Nessun layer CARTO, nessuna API key.
-baseMap.on('tileerror', () => {
-  console.warn('Una tessera OpenStreetMap non è stata caricata; riprova aggiornando la pagina.');
-});
 
 const places = [
  {name:"Stazione ferroviaria", category:"Spazio pubblico", type:"Punto di accesso", coords:[45.07646,6.70974], description:"Punto di arrivo e porta di accesso al territorio."},
@@ -176,13 +251,291 @@ document.querySelectorAll('.filter').forEach(btn => btn.addEventListener('click'
 
 places.forEach(place => {
  const marker = L.marker(place.coords, {icon:placeIcon}).addTo(map);
- marker.bindPopup(`<div class="popup-title">${place.name}</div><div class="popup-category">${place.category} · ${place.type}</div><p style="max-width:220px;line-height:1.45;margin:8px 0 0">${place.description}</p>`);
+ marker.bindPopup(`<div class="popup-title">${place.name}</div><div class="popup-category">${place.category} · ${place.type}</div><p style="max-width:220px;line-height:1.45;margin:8px 0 0">${place.description}</p><button class="directions-toggle" type="button" onclick="window.unseenOpenDirections('${place.name.replace("'", "\\'")}')">Indicazioni</button>`, {maxWidth:280});
  place.marker = marker;
  markers.push({place,marker});
 });
 const group = L.featureGroup(markers.map(item => item.marker));
 map.fitBounds(group.getBounds().pad(0.13), {maxZoom:14});
 renderList();
+// Fermata ufficiale Campo Smith Capolinea (coordinate OpenStreetMap).
+const campoSmithStop = L.circleMarker([45.07202,6.69664], {radius:6,color:'#ffffff',weight:2,fillColor:'#3c7b73',fillOpacity:1})
+ .bindPopup('<strong>Campo Smith – Capolinea</strong><br><small>Fermata navette e Ski Shuttle</small>').addTo(map);
+// Directions interface demo: selects any of the ten Bardonecchia places; no geolocation required.
+(function(){
+ // Decodifica la geometria polyline6 restituita da Valhalla in coordinate [lat, lon] per Leaflet.
+ window.decodePolyline6=function decodePolyline6(encoded){
+   let index=0, lat=0, lon=0;
+   const coordinates=[];
+   while(index<encoded.length){
+     let result=0, shift=0, byte;
+     do{
+       byte=encoded.charCodeAt(index++)-63;
+       result|=(byte&0x1f)<<shift;
+       shift+=5;
+     }while(byte>=0x20 && index<encoded.length);
+     lat+=((result&1)?~(result>>1):(result>>1));
+
+     result=0; shift=0;
+     do{
+       byte=encoded.charCodeAt(index++)-63;
+       result|=(byte&0x1f)<<shift;
+       shift+=5;
+     }while(byte>=0x20 && index<encoded.length);
+     lon+=((result&1)?~(result>>1):(result>>1));
+
+     coordinates.push([lat/1e6,lon/1e6]);
+   }
+   return coordinates;
+ }
+
+ const modal=document.getElementById('unseen-directions-backdrop');
+ const origin=document.getElementById('unseen-origin');
+ const destination=document.getElementById('unseen-destination');
+ const result=document.getElementById('unseen-route-result');
+ let mode='pedestrian';
+ function fillSelect(select, selectedName, includeCurrentLocation=false){
+   select.innerHTML='';
+   if(includeCurrentLocation){
+     const current=document.createElement('option');
+     current.value='__current_location__';
+     current.textContent='La mia posizione';
+     select.appendChild(current);
+   }
+   places.forEach(p=>{
+     const opt=document.createElement('option');
+     opt.value=p.name; opt.textContent=p.name; select.appendChild(opt);
+   });
+   if(selectedName && (selectedName==='__current_location__' || places.some(p=>p.name===selectedName))) select.value=selectedName;
+ }
+ fillSelect(origin,'Stazione ferroviaria',true);
+ fillSelect(destination,'Forte Bramafam');
+ window.unseenOpenDirections=function(placeName){
+   if(placeName && places.some(p=>p.name===placeName)){
+     destination.value=placeName;
+     if(origin.value===destination.value){
+       origin.value=places.find(p=>p.name!==placeName).name;
+     }
+   }
+   result.classList.remove('show'); result.textContent='';
+   modal.classList.add('open'); modal.setAttribute('aria-hidden','false');
+ };
+ function close(){modal.classList.remove('open');modal.setAttribute('aria-hidden','true');}
+ document.getElementById('unseen-directions-close').addEventListener('click',close);
+ modal.addEventListener('click',e=>{if(e.target===modal)close();});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')close();});
+ document.querySelectorAll('.unseen-mode').forEach(btn=>{
+   btn.addEventListener('click',()=>{
+     document.querySelectorAll('.unseen-mode').forEach(b=>b.classList.remove('active'));
+     btn.classList.add('active'); mode=btn.dataset.mode;
+     result.classList.remove('show'); result.textContent='';
+   });
+ });
+ document.getElementById('unseen-swap').addEventListener('click',()=>{
+   const v=origin.value; origin.value=destination.value; destination.value=v;
+ });
+
+
+ document.getElementById('unseen-route-submit').addEventListener('click', async ()=>{
+   const a=origin.value, b=destination.value;
+   result.classList.add('show');
+   result.textContent='';
+   if(a===b){result.textContent='Scegli due luoghi diversi per creare un itinerario.';return;}
+
+   const labels={pedestrian:'A piedi',bicycle:'In bicicletta',auto:'In auto',bus:'In autobus',combined:'Percorso combinato'};
+   const btn=document.getElementById('unseen-route-submit');
+
+   const travelDate=document.getElementById('unseen-travel-date').value;
+   const travelTime=document.getElementById('unseen-travel-time').value || '09:00';
+   const chosenDate=new Date(travelDate+'T12:00:00');
+   if(!travelDate || Number.isNaN(chosenDate.getTime())){result.textContent='Seleziona una data valida.';return;}
+   const dateLabel=chosenDate.toLocaleDateString('it-IT',{weekday:'long',day:'2-digit',month:'long',year:'numeric'});
+   const line7Out=['08:40','09:00','09:20','09:40','10:00','10:20','10:40','11:00','11:30','12:00','12:30','13:00','13:30','15:00','15:20','15:40','16:00','16:20','16:40','17:00','17:20'];
+   const line7Return=['08:50','09:10','09:30','09:50','10:10','10:30','10:50','11:10','11:40','12:10','12:40','13:10','13:40','15:10','15:30','15:50','16:10','16:30','16:50','17:10','17:30'];
+   const shuttleOut=['08:30','09:45','15:30','16:30'];
+   const shuttleReturn=['09:10','10:30','16:00','17:00'];
+   const timeToMin=t=>{const [h,m]=t.split(':').map(Number);return h*60+m;};
+   const nextTimes=arr=>arr.filter(t=>timeToMin(t)>=timeToMin(travelTime));
+   const weekday=chosenDate.getDay();
+   const line7Calendar = (travelDate>='2026-12-05' && travelDate<='2026-12-08') || (travelDate>='2026-12-12' && travelDate<='2026-12-13') || (travelDate>='2026-12-19' && travelDate<='2027-01-06');
+   const serviceDay=weekday>=4 || weekday===0;
+   if(mode==='bus' || mode==='combined'){
+     result.innerHTML='';
+     const heading=document.createElement('strong');
+     heading.textContent=mode==='bus'?'Trasporto pubblico – orari ufficiali':'Opzioni combinate – servizi disponibili';
+     const dateLine=document.createElement('p');dateLine.style.cssText='margin:5px 0 10px;font-size:12px;color:#77717e';dateLine.textContent=dateLabel+' · partenza dalle '+travelTime;
+     result.append(heading,dateLine);
+     const addSection=(title,body,items,url,linkText)=>{
+       const section=document.createElement('div');section.style.cssText='padding:12px;margin:9px 0;border:1px solid #e6e2eb;border-radius:12px;background:#fff';
+       const h=document.createElement('strong');h.textContent=title;
+       const p=document.createElement('p');p.style.cssText='margin:6px 0;font-size:12px;line-height:1.45;color:#625d68';p.textContent=body;section.append(h,p);
+       if(items.length){const list=document.createElement('div');list.style.cssText='display:flex;flex-wrap:wrap;gap:6px;margin:8px 0';items.forEach(t=>{const tag=document.createElement('span');tag.textContent=t;tag.style.cssText='padding:5px 8px;border-radius:8px;background:#f1eef5;color:#51406f;font-size:12px;font-weight:700';list.append(tag);});section.append(list);}
+       else{const none=document.createElement('p');none.textContent='Nessuna partenza successiva all’orario selezionato.';none.style.cssText='font-size:12px;color:#8a5960;margin:8px 0';section.append(none);}
+       const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener noreferrer';a.textContent=linkText;a.style.cssText='display:inline-block;margin-top:5px;color:#51406f;font-size:12px;font-weight:700';section.append(a);result.append(section);
+     };
+     if(line7Calendar){
+       const out=nextTimes(line7Out);
+       addSection('Linea 7 · Campo Smith → Telecabina Jafferau','Percorso: Campo Smith, Viale Vittoria, Via Torino, Via Susa, partenza Telecabina Jafferau. Arrivo circa 9 minuti dopo la partenza da Campo Smith. Servizio gratuito, effettuato solo quando il comprensorio sciistico Jafferau è aperto. Il calendario ufficiale consultabile copre le date indicate nei PDF pubblicati fino al 6 gennaio 2027; oltre tale data non vengono ipotizzate corse.',out.map(t=>{const [h,m]=t.split(':').map(Number);const d=new Date(2000,0,1,h,m+9);return 'Campo Smith '+t+' → Jafferau '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');}),'https://bardonecchia.it/wp-content/uploads/2026/12/Linea-7.pdf','Orario ufficiale Linea 7');
+       addSection('Linea 7 · Telecabina Jafferau → Campo Smith','Corse di ritorno dalla partenza della telecabina. Servizio subordinato all’apertura del comprensorio Jafferau.',nextTimes(line7Return),'https://bardonecchia.it/wp-content/uploads/2026/12/Linea-7.pdf','Orario ufficiale Linea 7');
+     }else{
+       addSection('Linea 7 · Campo Smith ↔ Telecabina Jafferau','Per la data selezionata non risulta una corsa nel calendario ufficiale pubblicato (5–8 e 12–13 dicembre; 19 dicembre 2026–6 gennaio 2027).',[],'https://bardonecchia.it/wp-content/uploads/2026/12/Linea-7.pdf','Orario ufficiale Linea 7');
+     }
+     const shuttleValid=travelDate>='2026-12-24' && travelDate<='2027-04-04' && serviceDay;
+     if(shuttleValid){
+       addSection('Ski Shuttle · Bardonecchia → Oulx → Sauze d’Oulx','Servizio gratuito dal 24 dicembre 2026 al 4 aprile 2027, dal giovedì alla domenica. Fermate: Campo Smith, Stazione FS Oulx, Viale Genevris / seggiovia Jouvenceaux. Accesso fino a esaurimento posti e precedenza agli sciatori individuali.',nextTimes(shuttleOut).map(t=>{const i=shuttleOut.indexOf(t);return 'Campo Smith '+t+' → Oulx '+['08:45','10:00','15:45','16:45'][i]+' → Sauze '+['09:00','10:15','16:00','17:00'][i];}),'https://www.turismotorino.org/it/visita/cosa-fare-e-vedere/montagna-in-inverno/turin-alps-winter-shuttle','Orari e fermate ufficiali');
+       addSection('Ski Shuttle · Sauze d’Oulx → Oulx → Bardonecchia','Corse di ritorno previste nelle stesse giornate di servizio.',nextTimes(shuttleReturn).map(t=>{const i=shuttleReturn.indexOf(t);return 'Sauze '+t+' → Oulx '+['09:25','10:45','16:15','17:15'][i]+' → Bardonecchia '+['09:40','11:00','16:30','17:30'][i];}),'https://www.turismotorino.org/it/visita/cosa-fare-e-vedere/montagna-in-inverno/turin-alps-winter-shuttle','Orari e fermate ufficiali');
+     }else{
+       addSection('Ski Shuttle · Bardonecchia – Oulx – Sauze d’Oulx','Attivo dal 24 dicembre 2026 al 4 aprile 2027, dal giovedì alla domenica.',[],'https://www.turismotorino.org/it/visita/cosa-fare-e-vedere/montagna-in-inverno/turin-alps-winter-shuttle','Calendario ufficiale del servizio');
+     }
+     const caveat=document.createElement('small');caveat.className='unseen-route-source';caveat.textContent='Questa sezione mostra orari ufficiali dei servizi, non ancora itinerari porta-a-porta. La Linea 7 è mostrata solo nelle date coperte dai calendari ufficiali pubblicati e solo se il comprensorio Jafferau è aperto. Lo Ski Shuttle Bardo–Oulx–Sauze è mostrato dal 24 dicembre 2026 al 4 aprile 2027, dal giovedì alla domenica. Il calcolo automatico dei tratti a piedi fino alle fermate, dei cambi e dei collegamenti con gli impianti richiede un archivio completo delle fermate e degli orari (GTFS/NeTEx), che al momento non risulta pubblicato per tutte le navette locali.';result.append(caveat);
+     if(window.unseenActiveRoute){map.removeLayer(window.unseenActiveRoute);window.unseenActiveRoute=null;}if(window.unseenRouteStart){map.removeLayer(window.unseenRouteStart);window.unseenRouteStart=null;}if(window.unseenRouteEnd){map.removeLayer(window.unseenRouteEnd);window.unseenRouteEnd=null;}
+     map.setView([45.07202,6.69664],14);return;
+   }
+
+   let fromPoint, fromLabel;
+   if(a==='__current_location__'){
+     if(!navigator.geolocation){
+       result.textContent='La geolocalizzazione non è disponibile. Seleziona un luogo di Bardonecchia come partenza.';
+       return;
+     }
+     btn.disabled=true; btn.textContent='RILEVAMENTO POSIZIONE…';
+     try {
+       const pos=await new Promise((resolve,reject)=>navigator.geolocation.getCurrentPosition(resolve,reject,{enableHighAccuracy:true,timeout:12000}));
+       fromPoint={lat:pos.coords.latitude,lon:pos.coords.longitude};
+       fromLabel='La mia posizione';
+     } catch(e) {
+       result.textContent='Non è stato possibile ottenere la posizione. Puoi scegliere uno dei luoghi di Bardonecchia come partenza.';
+       btn.disabled=false; btn.textContent='MOSTRA PERCORSO'; return;
+     }
+   } else {
+     const fromPlace=places.find(x=>x.name===a);
+     if(!fromPlace){result.textContent='Punto di partenza non valido.';return;}
+     fromPoint={lat:fromPlace.coords[0],lon:fromPlace.coords[1]};
+     fromLabel=fromPlace.name;
+   }
+   const toPlace=places.find(x=>x.name===b);
+   if(!toPlace){result.textContent='Destinazione non valida.';return;}
+
+   const costing={pedestrian:'pedestrian',bicycle:'bicycle',auto:'auto'}[mode];
+   btn.disabled=true; btn.textContent='CALCOLO PERCORSI…';
+   result.textContent='Ricerca del percorso principale e delle alternative sulla rete OpenStreetMap…';
+
+   try{
+     const payload={
+       locations:[fromPoint,{lat:toPlace.coords[0],lon:toPlace.coords[1]}],
+       costing:costing,
+       units:'kilometers',
+       shape_format:'polyline6',
+       alternates:2,
+       directions_options:{units:'kilometers',language:'it-IT'}
+     };
+     // GET con parametro json evita il preflight CORS generato da POST + header personalizzati,
+     // soprattutto quando la demo viene aperta come file locale (origine null).
+     const routeUrl='https://valhalla1.openstreetmap.de/route?json='+encodeURIComponent(JSON.stringify(payload));
+     const controller=new AbortController();
+     const requestTimeout=setTimeout(()=>controller.abort(),20000);
+     let response;
+     try {
+       response=await fetch(routeUrl,{method:'GET',headers:{'Accept':'application/json'},signal:controller.signal});
+     } catch(networkError) {
+       if(networkError.name==='AbortError') throw new Error('Il calcolo sta impiegando troppo tempo. Riprova tra qualche istante.');
+       throw new Error('Il servizio di routing non è raggiungibile da questa anteprima o da questo file locale. Pubblica il file su GitHub Pages e prova dal sito online; non è un errore della selezione dei luoghi.');
+     } finally {
+       clearTimeout(requestTimeout);
+     }
+     if(!response.ok){
+       if(response.status===429) throw new Error('Il servizio di calcolo è momentaneamente occupato. Riprova tra poco.');
+       throw new Error('Il servizio di calcolo non è al momento raggiungibile (errore '+response.status+').');
+     }
+     const data=await response.json();
+     if(!data.trip) throw new Error('Il servizio non ha restituito un itinerario.');
+     const routeTrips=[data.trip,...(Array.isArray(data.alternates)?data.alternates.map(x=>x.trip).filter(Boolean):[])];
+
+     function routeInfo(trip,index){
+       const legs=trip.legs||[];
+       const length=trip.summary?.length ?? legs.reduce((s,l)=>s+(l.summary?.length||0),0);
+       const seconds=trip.summary?.time ?? legs.reduce((s,l)=>s+(l.summary?.time||0),0);
+       const mins=Math.max(1,Math.round(Number(seconds)/60));
+       const duration=mins>=60?`${Math.floor(mins/60)} h ${mins%60} min`:`${mins} min`;
+       const coords=[];
+       legs.forEach(leg=>{if(leg.shape) coords.push(...window.decodePolyline6(leg.shape));});
+       return {trip,index,length:Number(length),seconds:Number(seconds),mins,duration,coords,legs};
+     }
+     const routes=routeTrips.map(routeInfo).filter(r=>r.coords.length && Number.isFinite(r.mins));
+     if(!routes.length) throw new Error('Non è stato trovato un percorso valido per questa modalità.');
+     routes.sort((x,y)=>x.mins-y.mins);
+     let selected=0;
+
+     result.innerHTML='';
+     const heading=document.createElement('div');
+     heading.innerHTML='<strong>Itinerari disponibili</strong>';
+     const sub=document.createElement('p');
+     sub.style.cssText='margin:5px 0 10px;font-size:11px;color:#77717e';
+     sub.textContent=fromLabel+' → '+toPlace.name+' · '+dateLabel+' · partenza '+travelTime;
+     const cards=document.createElement('div');
+     cards.className='unseen-alternatives';
+     const detail=document.createElement('details');
+     detail.className='unseen-route-details';
+     const summary=document.createElement('summary');
+     summary.textContent='Dettagli del percorso selezionato';
+     const maneuvers=document.createElement('ol');
+     maneuvers.style.cssText='padding-left:19px;margin-top:9px;max-height:190px;overflow:auto';
+     detail.append(summary,maneuvers);
+     const source=document.createElement('small');
+     source.className='unseen-route-source';
+     source.textContent='Tempi stimati dal motore Valhalla sulla rete OpenStreetMap; la data e l’ora sono riportate come preferenza di partenza, ma il calcolo stradale non incorpora traffico in tempo reale, meteo o chiusure. Il servizio può restituire meno di tre alternative.';
+     result.append(heading,sub,cards,detail,source);
+
+     function showRoute(index){
+       selected=index;
+       const route=routes[index];
+       if(window.unseenActiveRoute) map.removeLayer(window.unseenActiveRoute);
+       if(window.unseenRouteStart) map.removeLayer(window.unseenRouteStart);
+       if(window.unseenRouteEnd) map.removeLayer(window.unseenRouteEnd);
+       window.unseenActiveRoute=L.polyline(route.coords,{color:'#51406f',weight:5,opacity:.94,lineCap:'round',lineJoin:'round'}).addTo(map);
+       window.unseenRouteStart=L.circleMarker([fromPoint.lat,fromPoint.lon],{radius:7,color:'#fff',weight:2,fillColor:'#51406f',fillOpacity:1}).addTo(map);
+       window.unseenRouteEnd=L.circleMarker([toPlace.coords[0],toPlace.coords[1]],{radius:7,color:'#fff',weight:2,fillColor:'#e4c84e',fillOpacity:1}).addTo(map);
+       map.fitBounds(window.unseenActiveRoute.getBounds().pad(.16));
+       cards.querySelectorAll('.unseen-alt-card').forEach((el,i)=>el.classList.toggle('selected',i===index));
+       maneuvers.innerHTML='';
+       route.legs.forEach(leg=>(leg.maneuvers||[]).forEach(m=>{
+         const li=document.createElement('li');
+         li.style.margin='0 0 6px';
+         li.textContent=m.instruction||m.verbal_pre_transition_instruction||'Prosegui lungo il percorso';
+         maneuvers.appendChild(li);
+       }));
+       if(!maneuvers.children.length){
+         const li=document.createElement('li');li.textContent='Istruzioni dettagliate non disponibili per questo itinerario.';maneuvers.appendChild(li);
+       }
+     }
+     routes.forEach((route,index)=>{
+       const card=document.createElement('button');
+       card.type='button';card.className='unseen-alt-card';
+       const left=document.createElement('div');left.className='unseen-alt-main';
+       const title=document.createElement('div');title.className='unseen-alt-title';
+       title.textContent=index===0?'Percorso più veloce':`Alternativa ${index+1}`;
+       const meta=document.createElement('div');meta.className='unseen-alt-sub';
+       meta.textContent='Percorso '+(index+1)+' · '+modeLabel();
+       if(index===0){const tag=document.createElement('span');tag.className='unseen-alt-tag';tag.textContent='PIÙ VELOCE';left.append(title,meta,tag);}
+       else left.append(title,meta);
+       const right=document.createElement('div');
+       const time=document.createElement('div');time.className='unseen-alt-time';time.textContent=route.duration;
+       const distance=document.createElement('div');distance.className='unseen-alt-distance';distance.textContent=route.length.toFixed(1).replace('.',',')+' km';
+       right.append(time,distance);card.append(left,right);
+       card.addEventListener('click',()=>showRoute(index));
+       cards.appendChild(card);
+     });
+     function modeLabel(){return labels[mode];}
+     showRoute(0);
+   }catch(error){
+     result.textContent=error.message||'Non è stato possibile calcolare il percorso. Riprova.';
+   }finally{
+     btn.disabled=false;btn.textContent='MOSTRA PERCORSO';
+   }
+ });
+})();
+
+
 </script>
 </body>
 </html>
