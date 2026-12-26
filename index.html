@@ -120,22 +120,26 @@ h2 { margin:0; font-size:clamp(2rem,4vw,3.3rem); letter-spacing:-.045em; font-we
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script>
 const map = L.map('map', { scrollWheelZoom: true }).setView([45.079, 6.704], 14);
-const baseMap = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+const baseMap = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
   maxZoom: 19,
-  attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+  attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+  crossOrigin: true
 }).addTo(map);
-// Mantiene la cartografia OpenStreetMap: nessuna chiave API di CARTO richiesta.
+// Unico layer cartografico: OpenStreetMap. Nessun layer CARTO, nessuna API key.
+baseMap.on('tileerror', () => {
+  console.warn('Una tessera OpenStreetMap non è stata caricata; riprova aggiornando la pagina.');
+});
 
 const places = [
  {name:"Stazione ferroviaria", category:"Spazio pubblico", type:"Punto di accesso", coords:[45.07646,6.70974], description:"Punto di arrivo e porta di accesso al territorio."},
- {name:"Palazzo delle Feste", category:"Cultura", type:"Centro culturale", coords:[45.07640,6.69650], description:"Edificio storico dedicato a spettacoli, mostre, convegni e attività culturali."},
+ {name:"Palazzo delle Feste", category:"Cultura", type:"Centro culturale", coords:[45.07640,6.69649], description:"Edificio storico dedicato a spettacoli, mostre, convegni e attività culturali."},
  {name:"Museo Civico Etnografico", category:"Cultura", type:"Museo", coords:[45.08056,6.69752], description:"Raccolta di testimonianze della cultura materiale e della vita locale."},
- {name:"Chiesa di Sant'Ippolito", category:"Architettura", type:"Edificio religioso", coords:[45.08032,6.697319], description:"Chiesa parrocchiale nel centro storico del Borgo Vecchio."},
+ {name:"Chiesa di Sant'Ippolito", category:"Architettura", type:"Edificio religioso", coords:[45.080320,6.697319], description:"Chiesa parrocchiale nel centro storico del Borgo Vecchio."},
  {name:"Tur d'Amun", category:"Architettura", type:"Patrimonio storico", coords:[45.08358,6.69729], description:"Area archeologica all'aperto con i resti del castello medievale e della torre."},
  {name:"Forte Bramafam", category:"Architettura", type:"Forte e museo", coords:[45.07131,6.71026], description:"Fortezza di fine Ottocento oggi sede di un museo dedicato alla storia militare."},
  {name:"Forte Jafferau", category:"Architettura", type:"Fortificazione alpina", coords:[45.08435,6.76833], description:"Batteria militare in quota nel sistema difensivo alpino sopra Bardonecchia."},
- {name:"Forte Foens", category:"Architettura", type:"Fortificazione alpina", coords:[45.067308,6.763742], description:"Fortificazione militare in quota collegata alla rete delle strade militari."},
- {name:"Pian del Sole", category:"Natura", type:"Punto panoramico", coords:[45.06430,6.70420], description:"Area panoramica in quota sopra Bardonecchia."},
+ {name:"Forte Foens", category:"Architettura", type:"Fortificazione alpina", coords:[45.067457,6.763912], description:"Fortificazione militare in quota collegata alla rete delle strade militari."},
+ {name:"Pian del Sole", category:"Natura", type:"Punto panoramico", coords:[45.06426,6.70423], description:"Area panoramica in quota sopra Bardonecchia."},
  {name:"Museo di Arte Religiosa Alpina", category:"Cultura", type:"Museo", coords:[45.05948,6.68318], description:"Museo dedicato all'arte e alla cultura religiosa alpina, nella frazione di Melezet."}
 ];
 
