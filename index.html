@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="theme-color" content="#30204b">
+<meta name="robots" content="noindex, nofollow, noarchive">
 <title>UN—SEEN Bardonecchia | Digital Territory</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
 <style>
@@ -120,10 +120,11 @@ h2 { margin:0; font-size:clamp(2rem,4vw,3.3rem); letter-spacing:-.045em; font-we
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script>
 const map = L.map('map', { scrollWheelZoom: true }).setView([45.079, 6.704], 14);
-L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
-  subdomains: 'abcd', maxZoom: 20,
-  attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'
+const baseMap = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  maxZoom: 19,
+  attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
 }).addTo(map);
+// Mantiene la cartografia OpenStreetMap: nessuna chiave API di CARTO richiesta.
 
 const places = [
  {name:"Stazione ferroviaria", category:"Spazio pubblico", type:"Punto di accesso", coords:[45.0797,6.7046], description:"Punto di arrivo e porta di accesso al territorio."},
